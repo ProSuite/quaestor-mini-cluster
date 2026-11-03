@@ -1,6 +1,6 @@
 
 Param(
-	$TargetFramework = 'net8.0'
+	$TargetFramework = 'net10.0'
 )
 
 $xml = [Xml] (Get-Content ..\src\Directory.Build.props)
