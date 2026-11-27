@@ -1,6 +1,7 @@
 using System.Threading;
 using Grpc.Core;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 
 namespace Quaestor.ProcessAdministration.Tests
 {
@@ -32,7 +33,7 @@ namespace Quaestor.ProcessAdministration.Tests
 				UserName = "TestUser",
 			});
 
-			Assert.IsFalse(cancelResponse.Success);
+			ClassicAssert.IsFalse(cancelResponse.Success);
 		}
 
 		[Test]
@@ -50,7 +51,7 @@ namespace Quaestor.ProcessAdministration.Tests
 				UserName = "TestUser",
 			});
 
-			Assert.IsTrue(cancelResponse.Success);
+			ClassicAssert.IsTrue(cancelResponse.Success);
 
 			_requestAdmin.UnregisterRequest(cancelableRequest);
 
@@ -61,7 +62,7 @@ namespace Quaestor.ProcessAdministration.Tests
 				UserName = "TestUser",
 			});
 
-			Assert.IsFalse(cancelResponse.Success);
+			ClassicAssert.IsFalse(cancelResponse.Success);
 		}
 
 		//[Test]
@@ -170,21 +171,21 @@ namespace Quaestor.ProcessAdministration.Tests
 		//	var loadResponse =
 		//		client.ReportLoad(new LoadReportRequest { ServiceName = ServiceName });
 
-		//	Assert.NotNull(loadResponse.ServerStats);
+		//	ClassicAssert.NotNull(loadResponse.ServerStats);
 
 		//	ServerStats serverStats = loadResponse.ServerStats;
 
-		//	Assert.AreEqual(actualLoad.ProcessCapacity, serverStats.RequestCapacity);
-		//	Assert.AreEqual(actualLoad.CurrentProcessCount, serverStats.CurrentRequests);
-		//	Assert.AreEqual(actualLoad.ServerUtilization, serverStats.ServerUtilization);
-		//	Assert.AreEqual(actualLoad.ServerMemoryUsagePercent,
+		//	ClassicAssert.AreEqual(actualLoad.ProcessCapacity, serverStats.RequestCapacity);
+		//	ClassicAssert.AreEqual(actualLoad.CurrentProcessCount, serverStats.CurrentRequests);
+		//	ClassicAssert.AreEqual(actualLoad.ServerUtilization, serverStats.ServerUtilization);
+		//	ClassicAssert.AreEqual(actualLoad.ServerMemoryUsagePercent,
 		//		serverStats.ServerMemoryUsagePercent);
 
 		//	DateTime? reportedMemoryTime = loadResponse.TimestampTicks > 0
 		//		? new DateTime(loadResponse.TimestampTicks)
 		//		: null;
 
-		//	Assert.AreEqual(actualLoad.LastUpdateTime, reportedMemoryTime);
+		//	ClassicAssert.AreEqual(actualLoad.LastUpdateTime, reportedMemoryTime);
 		//}
 
 		private static ProcessAdministrationGrpc.ProcessAdministrationGrpcClient GetClient()

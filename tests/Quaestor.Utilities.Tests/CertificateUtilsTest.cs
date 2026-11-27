@@ -3,6 +3,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 
 namespace Quaestor.Utilities.Tests
 {
@@ -13,7 +14,7 @@ namespace Quaestor.Utilities.Tests
 		{
 			var rootCertificates = CertificateUtils.GetUserRootCertificates().ToList();
 
-			Assert.IsTrue(rootCertificates.Count > 0);
+			ClassicAssert.IsTrue(rootCertificates.Count > 0);
 
 			foreach (X509Certificate2 certificate in rootCertificates)
 			{
@@ -30,7 +31,7 @@ namespace Quaestor.Utilities.Tests
 					X509FindType.FindBySubjectDistinguishedName, false)
 				.ToList();
 
-			Assert.IsTrue(found.Count > 0);
+			ClassicAssert.IsTrue(found.Count > 0);
 		}
 
 		[Test]
@@ -38,7 +39,7 @@ namespace Quaestor.Utilities.Tests
 		{
 			var certificate = CertificateUtils.GetCertificates(StoreName.My).First();
 
-			Assert.NotNull(certificate.Thumbprint);
+			ClassicAssert.NotNull(certificate.Thumbprint);
 
 			string certificateThumbprint = certificate.Thumbprint;
 
@@ -47,9 +48,9 @@ namespace Quaestor.Utilities.Tests
 					StoreName.My, StoreLocation.CurrentUser, certificateThumbprint,
 					X509FindType.FindByThumbprint, false).ToList();
 
-			Assert.AreEqual(1, found.Count);
+			ClassicAssert.AreEqual(1, found.Count);
 
-			Assert.AreEqual(certificate, found.First());
+			ClassicAssert.AreEqual(certificate, found.First());
 		}
 
 		[Test]
@@ -57,7 +58,7 @@ namespace Quaestor.Utilities.Tests
 		{
 			var found = CertificateUtils.GetCertificates(StoreName.My).ToList();
 
-			Assert.IsTrue(found.Count > 0);
+			ClassicAssert.IsTrue(found.Count > 0);
 
 			foreach (X509Certificate2 certificate in found)
 			{
@@ -71,14 +72,15 @@ namespace Quaestor.Utilities.Tests
 			// Create the certificate from the pem files
 			X509Certificate2 x509 = X509Certificate2.CreateFromPemFile("cert.pem", "key.pem");
 
-			Assert.IsTrue(CertificateUtils.TryExportPrivateKey(x509, out string privateKey, out _));
+			ClassicAssert.IsTrue(
+				CertificateUtils.TryExportPrivateKey(x509, out string privateKey, out _));
 
-			Assert.IsNotNull(privateKey);
+			ClassicAssert.IsNotNull(privateKey);
 
 			// Assuming .net 6 gets it right:
 			string expected = ExportPrivateKeyPkcs1Pem(x509);
 
-			Assert.AreEqual(expected, privateKey);
+			ClassicAssert.AreEqual(expected, privateKey);
 		}
 
 		/// <summary>
@@ -89,7 +91,7 @@ namespace Quaestor.Utilities.Tests
 		private static string ExportPrivateKeyPkcs1Pem(X509Certificate2 certificate)
 		{
 			RSA rsa = certificate.GetRSAPrivateKey();
-			Assert.NotNull(rsa);
+			ClassicAssert.NotNull(rsa);
 
 			byte[] privateKeyBytes = rsa.ExportRSAPrivateKey();
 

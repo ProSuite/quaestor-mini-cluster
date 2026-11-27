@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading;
 using Grpc.Core;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 
 namespace Quaestor.LoadReporting.Tests
 {
@@ -118,8 +119,8 @@ namespace Quaestor.LoadReporting.Tests
 
 			LoadReportingGrpc.LoadReportingGrpcClient client = GetClient();
 
-			Assert.Throws<RpcException>(
-				() => client.ReportLoad(new LoadReportRequest { ServiceName = "Does not exist" }));
+			Assert.Throws<RpcException>(() =>
+				client.ReportLoad(new LoadReportRequest { ServiceName = "Does not exist" }));
 		}
 
 		private static void AssertCorrectReport(LoadReportingGrpc.LoadReportingGrpcClient client,
@@ -128,21 +129,21 @@ namespace Quaestor.LoadReporting.Tests
 			var loadResponse =
 				client.ReportLoad(new LoadReportRequest { ServiceName = ServiceName });
 
-			Assert.NotNull(loadResponse.ServerStats);
+			ClassicAssert.NotNull(loadResponse.ServerStats);
 
 			ServerStats serverStats = loadResponse.ServerStats;
 
-			Assert.AreEqual(actualLoad.ProcessCapacity, serverStats.RequestCapacity);
-			Assert.AreEqual(actualLoad.CurrentProcessCount, serverStats.CurrentRequests);
-			Assert.AreEqual(actualLoad.ServerUtilization, serverStats.ServerUtilization);
-			Assert.AreEqual(actualLoad.ServerMemoryUsagePercent,
+			ClassicAssert.AreEqual(actualLoad.ProcessCapacity, serverStats.RequestCapacity);
+			ClassicAssert.AreEqual(actualLoad.CurrentProcessCount, serverStats.CurrentRequests);
+			ClassicAssert.AreEqual(actualLoad.ServerUtilization, serverStats.ServerUtilization);
+			ClassicAssert.AreEqual(actualLoad.ServerMemoryUsagePercent,
 				serverStats.ServerMemoryUsagePercent);
 
 			DateTime? reportedMemoryTime = loadResponse.TimestampTicks > 0
 				? new DateTime(loadResponse.TimestampTicks)
 				: null;
 
-			Assert.AreEqual(actualLoad.LastUpdateTime, reportedMemoryTime);
+			ClassicAssert.AreEqual(actualLoad.LastUpdateTime, reportedMemoryTime);
 		}
 
 		private static LoadReportingGrpc.LoadReportingGrpcClient GetClient()

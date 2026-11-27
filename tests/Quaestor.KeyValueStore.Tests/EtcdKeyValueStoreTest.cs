@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using dotnet_etcd;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using Quaestor.Utilities;
 
 namespace Quaestor.KeyValueStore.Tests
@@ -119,7 +120,7 @@ namespace Quaestor.KeyValueStore.Tests
 			bool connected = await etcdStore.ConnectAsync();
 			watch.Stop();
 
-			Assert.IsTrue(connected);
+			ClassicAssert.IsTrue(connected);
 
 			Console.WriteLine("Initial connect: {0}ms", watch.ElapsedMilliseconds);
 			return etcdStore;

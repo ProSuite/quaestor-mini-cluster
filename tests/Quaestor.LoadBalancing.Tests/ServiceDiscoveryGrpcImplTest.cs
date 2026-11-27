@@ -6,6 +6,7 @@ using Grpc.Core;
 using Grpc.Health.V1;
 using Grpc.HealthCheck;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
 using Quaestor.KeyValueStore;
 using Quaestor.LoadReporting;
 using Quaestor.ServiceDiscovery;
@@ -21,10 +22,10 @@ namespace Quaestor.LoadBalancing.Tests
 		private ServiceRegistry _serviceRegistry;
 
 		// Registered services to be discovered:
-		const string _serviceName = "TestService";
-		const string _localHost = "localhost";
-		const int _startPort = 5151;
-		const int _serviceCount = 12;
+		private const string _serviceName = "TestService";
+		private const string _localHost = "localhost";
+		private const int _startPort = 5151;
+		private const int _serviceCount = 12;
 		private const int _startPort127001 = _startPort + _serviceCount;
 
 		private readonly IDictionary<ServiceLocation, ServiceLoad> _serviceLoadByLocation =
@@ -116,11 +117,11 @@ namespace Quaestor.LoadBalancing.Tests
 					MaxCount = 1
 				});
 
-			Assert.AreEqual(1, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(1, response.ServiceLocations.Count);
 
 			ServiceLocationMsg serviceLocation = response.ServiceLocations[0];
-			Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-			Assert.AreEqual(_localHost, serviceLocation.HostName);
+			ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+			ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
 		}
 
 		[Test]
@@ -137,14 +138,14 @@ namespace Quaestor.LoadBalancing.Tests
 					MaxCount = 3
 				});
 
-			Assert.AreEqual(3, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(3, response.ServiceLocations.Count);
 
 			foreach (var serviceLocation in response.ServiceLocations)
 			{
-				Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-				Assert.AreEqual(_localHost, serviceLocation.HostName);
-				Assert.True(serviceLocation.Port >= _startPort &&
-				            serviceLocation.Port < _startPort + _serviceCount);
+				ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+				ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
+				ClassicAssert.True(serviceLocation.Port >= _startPort &&
+				                   serviceLocation.Port < _startPort + _serviceCount);
 			}
 		}
 
@@ -161,23 +162,23 @@ namespace Quaestor.LoadBalancing.Tests
 			};
 
 			DiscoverServicesResponse response = client.DiscoverTopServices(singleServiceRequest);
-			Assert.AreEqual(1, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(1, response.ServiceLocations.Count);
 
 			// If all else is equal, they are ordered by port
 			var serviceLocation = response.ServiceLocations[0];
-			Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-			Assert.AreEqual(_localHost, serviceLocation.HostName);
-			Assert.AreEqual(_startPort, serviceLocation.Port);
+			ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+			ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
+			ClassicAssert.AreEqual(_startPort, serviceLocation.Port);
 
 			// The second time, thanks to some kind of round-robin among the least recently used
 			// a different port should be returned:
 			response = client.DiscoverTopServices(singleServiceRequest);
-			Assert.AreEqual(1, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(1, response.ServiceLocations.Count);
 
 			serviceLocation = response.ServiceLocations[0];
-			Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-			Assert.AreEqual(_localHost, serviceLocation.HostName);
-			Assert.AreNotEqual(_startPort, serviceLocation.Port);
+			ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+			ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
+			ClassicAssert.AreNotEqual(_startPort, serviceLocation.Port);
 
 			foreach (KeyValuePair<ServiceLocation, ServiceLoad> loadByPort in
 			         _serviceLoadByLocation)
@@ -202,20 +203,20 @@ namespace Quaestor.LoadBalancing.Tests
 			watch.Stop();
 			Console.WriteLine("First time full balancing: {0}ms", watch.ElapsedMilliseconds);
 
-			Assert.AreEqual(3, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(3, response.ServiceLocations.Count);
 
 			for (var i = 0; i < response.ServiceLocations.Count; i++)
 			{
 				serviceLocation = response.ServiceLocations[i];
 
-				Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-				Assert.AreEqual(_localHost, serviceLocation.HostName);
+				ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+				ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
 
 				int expected = _startPort + _serviceCount - i - 1;
-				Assert.AreEqual(expected, serviceLocation.Port);
+				ClassicAssert.AreEqual(expected, serviceLocation.Port);
 
-				Assert.True(serviceLocation.Port >= _startPort &&
-				            serviceLocation.Port < _startPort + _serviceCount);
+				ClassicAssert.True(serviceLocation.Port >= _startPort &&
+				                   serviceLocation.Port < _startPort + _serviceCount);
 			}
 
 			// Assert performance after warm-up:
@@ -229,14 +230,14 @@ namespace Quaestor.LoadBalancing.Tests
 					MaxCount = 3
 				});
 
-			Assert.AreEqual(3, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(3, response.ServiceLocations.Count);
 
 			watch.Stop();
 
 			Console.WriteLine("Second time full balancing (warm channels): {0}ms",
 				watch.ElapsedMilliseconds);
 
-			Assert.Less(watch.ElapsedMilliseconds, 50);
+			ClassicAssert.Less(watch.ElapsedMilliseconds, 50);
 		}
 
 		[Test]
@@ -259,12 +260,12 @@ namespace Quaestor.LoadBalancing.Tests
 			};
 
 			DiscoverServicesResponse response = client.DiscoverTopServices(singleServiceRequest);
-			Assert.AreEqual(1, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(1, response.ServiceLocations.Count);
 
 			// If all else is equal, they are ordered by port
 			ServiceLocation serviceLocation = ToServiceLocation(response.ServiceLocations[0]);
 
-			Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
+			ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
 			string firstLocationHost = serviceLocation.HostName;
 
 			// Add one load to the first machine:
@@ -273,11 +274,11 @@ namespace Quaestor.LoadBalancing.Tests
 			// The second time, thanks to machine-level cpu balancing the first port from the other
 			// machine should be returned:
 			response = client.DiscoverTopServices(singleServiceRequest);
-			Assert.AreEqual(1, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(1, response.ServiceLocations.Count);
 
 			serviceLocation = ToServiceLocation(response.ServiceLocations[0]);
-			Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-			Assert.AreNotEqual(firstLocationHost, serviceLocation.HostName);
+			ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+			ClassicAssert.AreNotEqual(firstLocationHost, serviceLocation.HostName);
 
 			foreach (KeyValuePair<ServiceLocation, ServiceLoad> loadByPort in
 			         _serviceLoadByLocation)
@@ -306,7 +307,7 @@ namespace Quaestor.LoadBalancing.Tests
 			watch.Stop();
 			Console.WriteLine("First time full balancing: {0}ms", watch.ElapsedMilliseconds);
 
-			Assert.AreEqual(6, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(6, response.ServiceLocations.Count);
 
 			HashSet<int> usedPorts = new HashSet<int>();
 
@@ -314,11 +315,11 @@ namespace Quaestor.LoadBalancing.Tests
 			{
 				serviceLocation = ToServiceLocation(response.ServiceLocations[i]);
 
-				Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-				Assert.AreEqual(_localHost, serviceLocation.HostName);
+				ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+				ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
 
-				Assert.True(serviceLocation.Port >= _startPort &&
-				            serviceLocation.Port < _startPort + _serviceCount);
+				ClassicAssert.True(serviceLocation.Port >= _startPort &&
+				                   serviceLocation.Port < _startPort + _serviceCount);
 
 				usedPorts.Add(serviceLocation.Port);
 			}
@@ -334,26 +335,26 @@ namespace Quaestor.LoadBalancing.Tests
 					MaxCount = 4
 				});
 
-			Assert.AreEqual(4, response.ServiceLocations.Count);
+			ClassicAssert.AreEqual(4, response.ServiceLocations.Count);
 
 			watch.Stop();
 
 			Console.WriteLine("Second time full balancing (warm channels): {0}ms",
 				watch.ElapsedMilliseconds);
 
-			Assert.Less(watch.ElapsedMilliseconds, 50);
+			ClassicAssert.Less(watch.ElapsedMilliseconds, 50);
 
 			for (var i = 0; i < response.ServiceLocations.Count; i++)
 			{
 				serviceLocation = ToServiceLocation(response.ServiceLocations[i]);
 
-				Assert.AreEqual(_serviceName, serviceLocation.ServiceName);
-				Assert.AreEqual(_localHost, serviceLocation.HostName);
+				ClassicAssert.AreEqual(_serviceName, serviceLocation.ServiceName);
+				ClassicAssert.AreEqual(_localHost, serviceLocation.HostName);
 
-				Assert.True(serviceLocation.Port >= _startPort &&
-				            serviceLocation.Port < _startPort + _serviceCount);
+				ClassicAssert.True(serviceLocation.Port >= _startPort &&
+				                   serviceLocation.Port < _startPort + _serviceCount);
 
-				Assert.IsFalse(usedPorts.Contains(serviceLocation.Port));
+				ClassicAssert.IsFalse(usedPorts.Contains(serviceLocation.Port));
 			}
 
 			DeregisterServices(_host127001, _startPort127001);

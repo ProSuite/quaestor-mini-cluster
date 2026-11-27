@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using NUnit.Framework;
+using NUnit.Framework.Legacy;
 
 namespace Quaestor.KeyValueStore.Tests
 {
@@ -30,7 +30,7 @@ namespace Quaestor.KeyValueStore.Tests
 
 			watch.Stop();
 
-			Assert.AreEqual(expectedValue, returned);
+			ClassicAssert.AreEqual(expectedValue, returned);
 
 			if (string.Empty == returned)
 			{
@@ -47,15 +47,15 @@ namespace Quaestor.KeyValueStore.Tests
 
 			List<KeyValuePair<string, string>> keyValuePairs = store.GetRange("range").ToList();
 
-			Assert.AreEqual(2, keyValuePairs.Count);
+			ClassicAssert.AreEqual(2, keyValuePairs.Count);
 
 			var key1List = keyValuePairs.Where(kvp => kvp.Key == "range_key1").ToList();
-			Assert.AreEqual(1, key1List.Count);
-			Assert.AreEqual("range_value1", key1List[0].Value);
+			ClassicAssert.AreEqual(1, key1List.Count);
+			ClassicAssert.AreEqual("range_value1", key1List[0].Value);
 
 			var key2List = keyValuePairs.Where(kvp => kvp.Key == "range_key2").ToList();
-			Assert.AreEqual(1, key2List.Count);
-			Assert.AreEqual("range_value2", key2List[0].Value);
+			ClassicAssert.AreEqual(1, key2List.Count);
+			ClassicAssert.AreEqual("range_value2", key2List[0].Value);
 		}
 	}
 }
